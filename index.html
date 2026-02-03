@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Chaitra! ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #ff758c;
+      --glass: rgba(255, 255, 255, 0.08);
+      --firefly: #fff9ad;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+    body {
+      background: #050505;
+      color: white;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* --- NEW: WAITING SCREEN --- */
+    #waiting-screen {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: radial-gradient(circle at center, #1a052d 0%, #050505 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 10000; text-align: center; padding: 20px;
+    }
+    #waiting-screen h2 { font-family: 'Dancing Script'; font-size: 2.5rem; color: var(--primary); margin-bottom: 10px; }
+    #waiting-screen p { letter-spacing: 2px; opacity: 0.7; font-size: 0.9rem; }
+    #lock-countdown { font-size: 2rem; font-weight: bold; margin-top: 20px; color: #fff; }
+
+    #path-line {
+      position: absolute; top: 0; left: 50%; width: 2px; height: 100%;
+      background: linear-gradient(to bottom, transparent, var(--primary), var(--firefly), transparent);
+      opacity: 0.3; z-index: 1; transform: translateX(-50%);
+    }
+
+    #space-bg {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+      background: radial-gradient(circle at top, #1a052d 0%, #050505 100%);
+    }
+
+    section { 
+      min-height: 80vh; display: flex; flex-direction: column; 
+      align-items: center; justify-content: center; 
+      padding: 100px 20px; position: relative; z-index: 2;
+    }
+
+    .filler-photo {
+      position: absolute; width: 120px; height: 150px; background: white;
+      padding: 10px 10px 30px 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      transform: rotate(-10deg); opacity: 0.12; filter: grayscale(100%); pointer-events: none;
+    }
+
+    h1 { font-family: 'Dancing Script', cursive; font-size: clamp(3rem, 10vw, 5rem); color: var(--primary); text-shadow: 0 0 20px rgba(255,117,140,0.4); cursor: pointer; user-select: none; transition: 0.3s; }
+    h1:active { transform: scale(0.95); opacity: 0.8; }
+    
+    .counter { letter-spacing: 2px; font-weight: 300; opacity: 0.9; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 20px; text-align: center; line-height: 2;}
+
+    .showcase-container { perspective: 1200px; width: 100%; height: 400px; display: flex; align-items: center; justify-content: center; margin: 40px 0; }
+    .carousel-track { position: relative; width: 240px; height: 340px; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+    .carousel-slide { position: absolute; width: 100%; height: 100%; border-radius: 20px; overflow: hidden; transition: 0.8s; border: 1px solid rgba(255,255,255,0.2); }
+    .carousel-slide img { width: 100%; height: 100%; object-fit: cover; }
+
+    .timeline { width: 100%; max-width: 800px; }
+    .timeline-item { 
+      background: var(--glass); backdrop-filter: blur(10px);
+      padding: 30px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.1);
+      margin: 40px 0; width: 85%; transform: translateX(10%); opacity: 0; transition: 1s;
+    }
+    .timeline-item.visible { opacity: 1; transform: translateX(0); }
+    .timeline-item h3 { color: var(--primary); margin-bottom: 10px; font-family: 'Dancing Script'; font-size: 1.8rem; }
+
+    .heart-garden { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; }
+    .seed-box { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .seed { font-size: 2.8rem; cursor: pointer; transition: 0.4s; filter: grayscale(1); z-index: 5; }
+    .seed.grown { transform: scale(1.2); filter: grayscale(0); text-shadow: 0 0 20px var(--primary); }
+    
+    .wish-text {
+      position: absolute; bottom: 50px; color: var(--firefly); font-weight: bold;
+      font-style: italic; white-space: nowrap; opacity: 0; pointer-events: none;
+      font-size: 1.1rem; text-shadow: 0 0 10px rgba(255, 249, 173, 0.5);
+    }
+    .wish-animate { animation: wishRise 3s forwards ease-out; }
+    @keyframes wishRise {
+      0% { transform: translateY(0); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(-120px); opacity: 0; }
+    }
+
+    #secret-modal {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+      width: 85%; max-width: 400px; background: rgba(20, 20, 20, 0.8);
+      backdrop-filter: blur(25px); padding: 40px; border-radius: 30px;
+      border: 1px solid rgba(255,255,255,0.3); z-index: 1000; transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      text-align: center; box-shadow: 0 0 100px rgba(255, 117, 140, 0.3);
+    }
+    #secret-modal.active { transform: translate(-50%, -50%) scale(1); }
+    #secret-modal h2 { font-family: 'Dancing Script'; color: var(--primary); margin-bottom: 15px; font-size: 2rem; }
+    #secret-modal p { line-height: 1.6; font-size: 0.95rem; color: #eee; margin-bottom: 20px; }
+
+    #jar { font-size: 7rem; cursor: pointer; transition: 0.5s; display: inline-block; }
+    footer { padding: 120px 20px; text-align: center; }
+    .credit { font-size: 0.7rem; color: rgba(255,255,255,0.2); margin-top: 20px; letter-spacing: 3px; }
+    .btn { padding: 15px 40px; border-radius: 50px; border: none; background: #fff; color: #000; font-weight: 600; cursor: pointer; transition: 0.3s; }
+    .btn:hover { background: var(--primary); color: white; transform: scale(1.05); }
+    
+    .firefly { position: absolute; width: 4px; height: 4px; background: var(--firefly); border-radius: 50%; box-shadow: 0 0 10px var(--firefly); pointer-events: none; }
+  </style>
+</head>
+<body>
+
+  <div id="waiting-screen">
+    <h2>Preparing the Magic... ✨</h2>
+    <p>A special world is being created for you.</p>
+    <div id="lock-countdown">00:00:00:00</div>
+    <p style="margin-top: 10px; font-size: 0.7rem; opacity: 0.5;">Unlocked at Midnight, Feb 4th</p>
+  </div>
+
+  <div id="space-bg"></div>
+  <div id="path-line"></div>
+  <audio id="bgMusic" loop><source src="senorita.mp3" type="audio/mpeg"></audio>
+
+  <div id="secret-modal">
+    <h2>A Little Secret... ✨</h2>
+    <p>You found it! I just wanted to tell you that you are much more than a "Junior" to the world—you are a masterpiece. Keep being exactly who you are, because that’s the person we all love. Happy Birthday! ❤️</p>
+    <button class="btn" onclick="closeSecret()">Close</button>
+  </div>
+
+  <section>
+    <div class="filler-photo" style="top: 5%; left: 8%;"></div>
+    <div class="filler-photo" style="bottom: 15%; right: 8%; transform: rotate(12deg);"></div>
+    <h1 id="userName" onclick="handleSecretClick()">Chaitra(Junior)</h1>
+    <div class="counter" id="daysCounter">Calculating...</div>
+    <div class="showcase-container">
+      <div class="carousel-track" id="track">
+        <div class="carousel-slide"><img src="image 1.jpg"></div>
+        <div class="carousel-slide"><img src="image 2.jpg"></div>
+        <div class="carousel-slide"><img src="image 3.jpg"></div>
+        <div class="carousel-slide"><img src="image 4.jpg"></div>
+        <div class="carousel-slide"><img src="image 5.jpg"></div>
+        <div class="carousel-slide"><img src="image 6.jpg"></div>
+        <div class="carousel-slide"><img src="image 7.jpg"></div>
+        <div class="carousel-slide"><img src="image 8.jpg"></div>
+      </div>
+    </div>
+    <p id="caption" style="color: var(--primary); font-style: italic;">Memory #1</p>
+    <button class="btn" onclick="startExperience()" style="margin-top: 20px;">Open the Magic ✨</button>
+  </section>
+
+  <section>
+    <h2 style="margin-bottom: 50px; letter-spacing: 5px; opacity: 0.4;">MOMENTS</h2>
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <h3>Strength & Grace</h3>
+        <p>Every time I text you, I feel like you give me strength without judging me — and that makes you beautiful.</p>
+      </div>
+      <div class="timeline-item reveal" style="margin-left: auto;">
+        <h3>Brighter Future</h3>
+        <p>Every step you take is a step towards a brighter future. Your potential is limitless.</p>
+      </div>
+      <div class="timeline-item reveal">
+        <h3>Unstoppable Spirit</h3>
+        <p>Watching you chase your dreams with such passion inspires everyone around you to be better.</p>
+      </div>
+      <div class="timeline-item reveal" style="margin-left: auto;">
+        <h3>Heart of Gold</h3>
+        <p>You have a way of making the ordinary feel extraordinary just by being there.</p>
+      </div>
+      <div class="timeline-item reveal">
+        <h3>A Radiant Light</h3>
+        <p>May 2026 be the year your light shines the brightest yet. You deserve the world.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="margin-bottom: 60px; font-family: 'Dancing Script'; font-size: 2.8rem; color: var(--primary);">Plant a wish 🌱</h2>
+    <div class="heart-garden">
+      <div class="seed-box">
+        <div class="wish-text">Infinite Happiness 🌈</div>
+        <div class="seed" onclick="plant(this)">🌱</div>
+      </div>
+      <div class="seed-box">
+        <div class="wish-text">Success & Dreams 🚀</div>
+        <div class="seed" onclick="plant(this)">🌱</div>
+      </div>
+      <div class="seed-box">
+        <div class="wish-text">Laughter Always 😂</div>
+        <div class="seed" onclick="plant(this)">🌱</div>
+      </div>
+      <div class="seed-box">
+        <div class="wish-text">Peace & Love ❤️</div>
+        <div class="seed" onclick="plant(this)">🌱</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div style="background: radial-gradient(circle, rgba(255,215,0,0.1), transparent); padding: 50px; border-radius: 50%;">
+      <span id="jar" onclick="revealFortune()">🍯</span>
+    </div>
+    <p id="fortune-msg" style="margin-top:30px; color: var(--firefly);">Tap the jar for a 2026 blessing</p>
+  </section>
+
+  <footer>
+    <p style="font-family: 'Dancing Script', cursive; font-size: 2.2rem; color: var(--primary);">Happy Birthday, Chaitra(Junior)!</p>
+    <div class="credit">designed and developed by MithuMohan</div>
+  </footer>
+
+  <script>
+    // --- 1. MIDNIGHT LOCK LOGIC ---
+    function updateMidnightLock() {
+      const targetDate = new Date('February 4, 2026 00:00:00').getTime();
+      const now = new Date().getTime();
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+        document.getElementById('waiting-screen').style.display = 'none';
+        document.body.style.overflowY = 'auto';
+      } else {
+        document.body.style.overflowY = 'hidden';
+        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+        document.getElementById('lock-countdown').innerText = 
+          `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        requestAnimationFrame(updateMidnightLock);
+      }
+    }
+    updateMidnightLock();
+
+    // 2. Secret Note
+    let nameClickCount = 0;
+    let clickTimer;
+    function handleSecretClick() {
+      nameClickCount++; clearTimeout(clickTimer);
+      if(nameClickCount === 3) {
+        document.getElementById('secret-modal').classList.add('active');
+        nameClickCount = 0;
+      } else {
+        clickTimer = setTimeout(() => { nameClickCount = 0; }, 1000);
+      }
+    }
+    function closeSecret() { document.getElementById('secret-modal').classList.remove('active'); }
+
+    // 3. Precision Timer
+    function updatePrecisionTime() {
+      const birthDate = new Date(2005, 1, 4, 11, 3, 10); 
+      const now = new Date();
+      const diffMs = now - birthDate;
+      const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diffMs / (1000 * 60)) % 60);
+      const seconds = Math.floor((diffMs / 1000) % 60);
+      document.getElementById("daysCounter").innerHTML = `
+        <span style="color:var(--primary); font-weight:600;">${days.toLocaleString()}</span> Days 
+        <span style="color:var(--primary); font-weight:600;">${hours}</span> Hours 
+        <span style="color:var(--primary); font-weight:600;">${minutes}</span> Mins 
+        <span style="color:var(--primary); font-weight:600;">${seconds}</span> Secs
+      `;
+    }
+    setInterval(updatePrecisionTime, 1000);
+    updatePrecisionTime();
+
+    // 4. Slideshow
+    const slides = document.querySelectorAll(".carousel-slide");
+    const caps = ["Pure Elegance", "Heart of Gold", "Sharp & Smart", "Best Smile", "Magical", "Dazzling", "Strong & Bold", "Happy Birthday!"];
+    let currentIdx = 0;
+    function layout() {
+      slides.forEach((slide, i) => {
+        let offset = i - currentIdx;
+        if (offset > slides.length / 2) offset -= slides.length;
+        if (offset < -slides.length / 2) offset += slides.length;
+        const absOffset = Math.abs(offset);
+        slide.style.transform = `translateX(${offset * 180}px) translateZ(${absOffset * -250}px) rotateY(${offset * -40}deg)`;
+        slide.style.opacity = Math.max(0, 1 - absOffset * 0.4);
+        slide.style.zIndex = 10 - absOffset;
+      });
+      document.getElementById('caption').innerText = caps[currentIdx];
+    }
+    setInterval(() => { currentIdx = (currentIdx + 1) % slides.length; layout(); }, 3500);
+    layout();
+
+    // 5. Plant a Wish
+    function plant(el) {
+      if(el.classList.contains('grown')) return;
+      el.innerText = "🌸"; el.classList.add('grown');
+      const wish = el.parentElement.querySelector('.wish-text');
+      wish.classList.add('wish-animate');
+      for(let i=0; i<8; i++) spawnFireflyNear(el);
+    }
+    function spawnFireflyNear(el) {
+      const f = document.createElement('div'); f.className = 'firefly';
+      const rect = el.getBoundingClientRect(); f.style.left = (rect.left + window.scrollX + 20) + 'px'; f.style.top = (rect.top + window.scrollY) + 'px';
+      document.body.appendChild(f);
+      setTimeout(() => { f.style.transition = '2s'; f.style.transform = `translate(${(Math.random()-0.5)*100}px, -100px)`; f.style.opacity = '0'; }, 10);
+      setTimeout(() => f.remove(), 2000);
+    }
+
+    // 6. Observer & Launch
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    const fortunes = ["A great adventure awaits!", "Success is in your stars.", "Expect a beautiful surprise.", "Your joy will be doubled!"];
+    function revealFortune() { document.getElementById('fortune-msg').innerText = fortunes[Math.floor(Math.random()*fortunes.length)]; }
+    function startExperience() { document.getElementById('bgMusic').play(); for(let i=0; i<30; i++) spawnFirefly(); }
+    function spawnFirefly() {
+      const f = document.createElement('div'); f.className = 'firefly';
+      f.style.left = Math.random() * 100 + 'vw'; f.style.top = Math.random() * 100 + 'vh';
+      document.body.appendChild(f);
+      const move = () => { f.style.transition = 'all 6s ease-in-out'; f.style.left = Math.random() * 100 + 'vw'; f.style.top = Math.random() * 100 + 'vh'; f.style.opacity = Math.random(); setTimeout(move, 6000); };
+      move();
+    }
+  </script>
+</body>
+</html>
